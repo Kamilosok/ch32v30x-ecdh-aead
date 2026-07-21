@@ -8,7 +8,7 @@ This project implements the entire pipeline of hybrid encryption to achieve a se
 ## Roadmap
 
 - Hardware TRNG & Entropy pooling
-- (X25519 ECDH implementation
+- X25519 ECDH implementation
 - HKDF key derivation
 - AEAD using ChaCha20 and Poly1305
 - Handwritten crytography primitives
