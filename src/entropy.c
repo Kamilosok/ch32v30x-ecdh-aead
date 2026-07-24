@@ -6,16 +6,49 @@
 #include <entropy.h>
 #include <stdio.h>
 
-// TEMP, check pool size
-static volatile uint8_t entropy_readiness = 0;
+// V4F may support atomic instructions, but adding a 4-byte number as a size guardian
+// would result in no space savings and additional complexity
+static volatile uint32_t entropy_pool[ENTROPY_POOL_SIZE];
+static volatile uint8_t entropy_head = 0;
+static volatile uint8_t entropy_tail = 0;
 
-// TODO: ring buffer instead of size 1
-static volatile uint32_t entropy_pool;
+static inline void insert_entropy(uint32_t num)
+{
+    uint8_t next_head = (entropy_head + 1) & (ENTROPY_POOL_SIZE - 1);
+
+    if (next_head != entropy_tail)
+    {
+        entropy_pool[entropy_head] = num;
+        entropy_head = next_head;
+    }
+    else // Full pool
+    {
+        // If the generator is smart, number generated now won't be wasted
+        RNG_ITConfig(DISABLE);
+    }
+}
+
+static inline uint32_t extract_entropy(void)
+{
+    // Busy wait
+    while (entropy_head == entropy_tail)
+    {
+        __NOP();
+    }
+
+    uint32_t num = entropy_pool[entropy_tail];
+
+    entropy_tail = (entropy_tail + 1) & (ENTROPY_POOL_SIZE - 1);
+
+    // Always enable generation of more numbers
+    RNG_ITConfig(ENABLE);
+
+    return num;
+}
 
 [[gnu::interrupt]]
 void RNG_IRQHandler(void)
 {
-    printf("INT\r\n");
     /* The rng wrappers are kinda iffy, IT and Flag status functions are the same,
      * but there is no DRDY interrupt, despite them checking the same Status Register,
      * thus I'll be treating everything as flags here.
@@ -39,16 +72,8 @@ void RNG_IRQHandler(void)
     if (RNG_GetFlagStatus(RNG_FLAG_DRDY) == SET)
     {
         // Read also clears DRDY flag
-        if (!entropy_readiness)
-        {
-            entropy_pool = (uint32_t)RNG->DR;
-            entropy_readiness = 1;
-        }
-        else
-        {
-            RNG_ClearFlag(RNG_FLAG_DRDY);
-            RNG_ITConfig(DISABLE);
-        }
+        uint32_t random_num = (uint32_t)RNG->DR;
+        insert_entropy(random_num);
     }
 }
 
@@ -69,16 +94,10 @@ void entropy_init()
 
 uint8_t entropy_ready(void)
 {
-    return entropy_readiness;
+    return (entropy_tail != entropy_head);
 }
 
 uint32_t get_entropy(void)
 {
-    __disable_irq();
-    entropy_readiness = 0;
-    uint32_t val = entropy_pool;
-    RNG_ITConfig(ENABLE);
-    __enable_irq();
-
-    return val;
+    return extract_entropy();
 }
