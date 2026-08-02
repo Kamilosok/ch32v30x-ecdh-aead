@@ -3,21 +3,26 @@
  * SPDX-License-Identifier: MIT
  */
 
+// This implementation assumes a little-endian architecture order
+
+/*
+ * Implementation of the ChaCha20 and the test come from: https://datatracker.ietf.org/doc/html/rfc8439
+ */
+
 #pragma once
 
 #include <stdint.h>
-#include <stddef.h>
+#include <memory.h>
 
-typedef struct
-{
-    uint32_t r[5];
-    uint32_t h[5];
-    uint32_t pad[4];
-    size_t leftover;
-    uint8_t buffer[16];
-    uint8_t final;
-} poly1305_ctx;
+// P for poly1305 is 2^130 - 5, so we need operations on this field
+#define POLY1305_PRIME_LENGTH (130)
+// 32 = 2^5, these functions divide the 130-bit numbers into five 26-bit numbers stored int uint32_t arrays
+// the last bits are used for easy carry, no additional space is used than by using 4*32 + 2 bit numbers
+#define POLY1305_NUM_LIMBS (5)
+#define POLY1305_LIMB_MASK ((1u << 26) - 1)
 
-void poly1305_init(poly1305_ctx *ctx, const uint8_t key[32]);
-void poly1305_update(poly1305_ctx *ctx, const uint8_t *m, size_t bytes);
-void poly1305_finish(poly1305_ctx *ctx, uint8_t mac[16]);
+void poly1305_auth(const uint8_t key[32], const uint8_t *msg, size_t len, uint8_t out_tag[16]);
+
+#ifdef DO_DEBUG
+uint8_t test_poly1305(void);
+#endif

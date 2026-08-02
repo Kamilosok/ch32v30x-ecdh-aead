@@ -30,3 +30,7 @@ void chacha20_block(const uint8_t key[32], uint32_t counter, const uint8_t nonce
 void serialize_state(const chacha_state_t *state, uint8_t out[64]);
 
 void chacha20_block_serialized(const uint8_t key[32], uint32_t counter, const uint8_t nonce[12], uint8_t out[64]);
+
+#if DO_DEBUG
+uint8_t test_chacha20(void);
+#endif
