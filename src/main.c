@@ -14,6 +14,7 @@
 #ifdef DO_DEBUG
 #include <../src/chacha.h>
 #include <../src/poly1305.h>
+#include <aead.h>
 #endif
 
 int main(void)
@@ -33,7 +34,8 @@ int main(void)
     Delay_Ms(10);
     test_chacha20();
     test_poly1305();
-#endif
+    test_poly1305_key_gen();
+#endif /* DO_DEBUG */
 
     while (1)
     {

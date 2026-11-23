@@ -249,19 +249,19 @@ uint8_t test_poly1305(void)
     const uint8_t msg[] = "Cryptographic Forum Research Group";
     size_t msg_len = sizeof(msg) - 1; // Skip \0
 
-    const uint8_t expected_tag_1[16] = {0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9};
+    const uint8_t expected_tag[16] = {0xa8, 0x06, 0x1d, 0xc1, 0x30, 0x51, 0x36, 0xc6, 0xc2, 0x2b, 0x8b, 0xaf, 0x0c, 0x01, 0x27, 0xa9};
 
     uint8_t out_tag[16];
 
     poly1305_auth(key, msg, msg_len, out_tag);
 
-    if (memcmp(out_tag, expected_tag_1, sizeof(expected_tag_1)))
+    if (memcmp(out_tag, expected_tag, sizeof(expected_tag)))
     {
         printf("POLY1305 TEST 1 FAILED ");
         printf("GOT ");
         print_tag(out_tag);
         printf("EXPECTED ");
-        print_tag(expected_tag_1);
+        print_tag(expected_tag);
 
         errors += 1;
     }
@@ -278,4 +278,4 @@ uint8_t test_poly1305(void)
     return errors;
 }
 
-#endif
+#endif /* DO_DEBUG */

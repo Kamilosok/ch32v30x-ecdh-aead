@@ -6,7 +6,7 @@
 // This implementation assumes a little-endian architecture order
 
 /*
- * Implementation of the ChaCha20 and the test come from: https://datatracker.ietf.org/doc/html/rfc8439
+ * Design of the Poly1305 and the tests come from: https://datatracker.ietf.org/doc/html/rfc8439
  */
 
 #pragma once
@@ -25,4 +25,4 @@ void poly1305_auth(const uint8_t key[32], const uint8_t *msg, size_t len, uint8_
 
 #ifdef DO_DEBUG
 uint8_t test_poly1305(void);
-#endif
+#endif /* DO_DEBUG*/

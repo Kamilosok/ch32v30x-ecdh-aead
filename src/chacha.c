@@ -180,6 +180,7 @@ uint8_t test_chacha20(void)
     {
         printf("CHACHA20 TEST FAILED WITH %hu ERRORS\r\n", errors);
     }
+    else
     {
         printf("ALL CHACHA20 TESTS PASSED\r\n");
     }
@@ -187,4 +188,4 @@ uint8_t test_chacha20(void)
     return errors;
 }
 
-#endif
+#endif /* DO_DEBUG */

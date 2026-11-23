@@ -6,7 +6,7 @@
 // This implementation assumes a little-endian architecture order
 
 /*
- * Implementation of the ChaCha20 and the test come from: https://datatracker.ietf.org/doc/html/rfc8439
+ * Design of the ChaCha20 and the tests come from: https://datatracker.ietf.org/doc/html/rfc8439
  */
 
 #pragma once
@@ -33,4 +33,4 @@ void chacha20_block_serialized(const uint8_t key[32], uint32_t counter, const ui
 
 #if DO_DEBUG
 uint8_t test_chacha20(void);
-#endif
+#endif /* DO_DEBUG */
